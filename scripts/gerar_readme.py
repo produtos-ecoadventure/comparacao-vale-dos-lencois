@@ -21,7 +21,7 @@ subiram, iguais, cairam = (sum(c) for c in zip(*[(a > 0, a == 0, a < 0) for a in
 
 out = f"""# Comparação Vale dos Lençóis: 2026 x 2027
 
-Tarifas NET do fornecedor, em reais. **Uso interno: contém custos de fornecedor, não tornar público.**
+Tarifas NET do fornecedor, em reais. Página com busca e filtros: https://produtos-ecoadventure.github.io/comparacao-vale-dos-lencois/
 
 - **Alta média:** {pct(sum(altas) / len(altas))} sobre o NET de 2026 (média simples dos serviços)
 - **Valores comparados:** {len(altas)} ({subiram} subiram, {iguais} ficaram iguais, {cairam} caíram)
@@ -50,6 +50,7 @@ out += """
 
 ## Arquivos
 
+- `index.html`: a página, que lê os valores do CSV
 - `dados/comparacao.csv`: os valores
 - `tarifarios/`: os dois PDFs do fornecedor
 - `scripts/gerar_readme.py`: refaz esta página a partir do CSV

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Vale dos Lençóis: tarifário 2026 x 2027</title>
+<style>
+:root{--bg:#f7f8f5;--card:#fff;--tx:#1d2b26;--mut:#5b6b64;--lin:#dde3dc;--ac:#1f5a48;--alta:#a63d14;--zero:#5b6b64}
+@media(prefers-color-scheme:dark){:root{--bg:#121815;--card:#1a221e;--tx:#e8eeea;--mut:#a0b0a8;--lin:#2d3933;--ac:#7cc7ac;--alta:#f0a07c;--zero:#a0b0a8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.75rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.15rem;margin:32px 0 8px}
+p{margin:0 0 8px;color:var(--mut)}
+p strong{color:var(--tx)}
+.filtros{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 8px}
+.filtros label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--mut);flex:1 1 200px}
+input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--lin);border-radius:6px;padding:8px 10px;width:100%}
+input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.tab{overflow-x:auto;background:var(--card);border:1px solid var(--lin);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--lin);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{font-size:.82rem;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:150px}
+.v27{font-weight:650}.alta{color:var(--alta);font-weight:600}.zero{color:var(--zero)}
+ul{padding-left:20px}li{margin:4px 0}
+@media(max-width:640px){.opc{display:none}th,td{padding:9px 8px}main{padding-top:20px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Vale dos Lençóis: tarifário 2026 x 2027</h1>
+<p id="resumo">Carregando valores…</p>
+<p>Tarifas NET em reais. Validade: junho a setembro de 2026 e junho a dezembro de 2027.</p>
+<div class="filtros">
+<label>Buscar serviço<input id="busca" type="search" placeholder="Ex.: Atins, Tutóia"></label>
+<label>Categoria<select id="cat"><option value="">Todas</option></select></label>
+<label>Comparar 2027 com<select id="base"><option value="net_2026">NET 2026</option><option value="net_2026_mais_5">2026 com +5%</option></select></label>
+<label>Ordem<select id="ordem"><option value="">Do tarifário</option><option value="alta">Maior aumento primeiro</option></select></label>
+</div>
+<div id="lista" aria-live="polite"></div>
+<h2>Mudanças nas regras em 2027</h2>
+<ul>
+<li><strong>Guia sem Cadastur:</strong> nos passeios do Parque Nacional, cobrança de 50% do valor NET.</li>
+<li><strong>Bagagem na lancha voadeira:</strong> 1 mala de 15 kg e 1 mochila de 5 kg por cliente.</li>
+<li><strong>Travessia Caburé / Atins:</strong> horário passou de 13h–14h para 12h30–14h.</li>
+<li><strong>Passeios com luau:</strong> retorno passou das 21h para as 20h30.</li>
+</ul>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const num=v=>v===''?null:Number(v);
+const brl=v=>v==null?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const pct=v=>(v>0?'+':'')+(v*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const sem=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function csv(t){return t.trim().split(/\r?\n/).map(l=>[...l.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(m=>m[1]!==undefined?m[1].replace(/""/g,'"'):m[2]))}
+let D=[];
+function linha(d,base,comCat){
+ const a=d[base],tr=document.createElement('tr'),dif=a==null?null:d.net_2027-a;
+ const cel=(t,c)=>{const x=document.createElement('td');x.textContent=t;if(c)x.className=c;tr.append(x)};
+ cel(comCat?d.servico+' · '+d.categoria:d.servico);
+ cel(brl(d.net_2026));cel(brl(d.net_2026_mais_5),'opc');cel(brl(d.net_2027),'v27');
+ cel(dif==null?(d.net_2026==null?'novo':'–'):(dif>0?'+':'')+brl(dif),'opc');
+ cel(dif==null?(d.net_2026==null?'novo':'–'):pct(dif/a),dif>0?'alta':'zero');
+ return tr}
+function tabela(ls,base,comCat){
+ const w=document.createElement('div');w.className='tab';
+ w.innerHTML='<table><thead><tr><th scope="col">Serviço</th><th scope="col">2026</th><th scope="col" class="opc">2026 +5%</th><th scope="col">2027</th><th scope="col" class="opc">Dif. R$</th><th scope="col">Variação</th></tr></thead><tbody></tbody></table>';
+ w.querySelector('tbody').append(...ls.map(d=>linha(d,base,comCat)));return w}
+function mostra(){
+ const b=sem($('busca').value.trim()),c=$('cat').value,base=$('base').value,L=$('lista');
+ let r=D.filter(d=>(!c||d.categoria===c)&&(!b||sem(d.servico+' '+d.categoria).includes(b)));
+ const comp=r.filter(d=>d[base]!=null),m=comp.reduce((s,d)=>s+d.net_2027/d[base]-1,0)/comp.length;
+ $('resumo').innerHTML=comp.length?`<strong>Variação média de ${pct(m)}</strong> em ${comp.length} ${comp.length===1?'valor comparado':'valores comparados'}.`:'Nenhum valor para comparar com esses filtros.';
+ L.replaceChildren();
+ if(!r.length)return;
+ if($('ordem').value){const v=d=>d[base]==null?-9:d.net_2027/d[base];L.append(tabela([...r].sort((x,y)=>v(y)-v(x)),base,true));return}
+ for(const k of new Set(r.map(d=>d.categoria))){const h=document.createElement('h2');h.textContent=k;L.append(h,tabela(r.filter(d=>d.categoria===k),base))}}
+fetch('dados/comparacao.csv').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+ const [h,...ls]=csv(t);
+ D=ls.map(l=>{const o=Object.fromEntries(h.map((k,i)=>[k,l[i]]));for(const k of ['net_2026','net_2026_mais_5','net_2027'])o[k]=num(o[k]);return o});
+ for(const k of new Set(D.map(d=>d.categoria)))$('cat').add(new Option(k,k));
+ for(const i of ['busca','cat','base','ordem'])$(i).addEventListener('input',mostra);
+ mostra()}).catch(()=>{$('resumo').textContent='Não foi possível carregar os valores. Atualize a página.'});
+</script>
+</body>
+</html>
